@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Las Vocales - Mini Demo | Planeta Dino</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:start center;padding:clamp(0px,2vw,20px) 0;background:#b5e5ff;font-family:'Arial Rounded MT Bold','Trebuchet MS',Arial,sans-serif;color:#153c82;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none}
+main{width:min(770px,100%);padding:clamp(7px,2.1vw,25.2px);position:relative;overflow:hidden;background:linear-gradient(#80cef9,#d9f2ff);border-radius:18px;box-shadow:0 8px 30px #23689a25}
+header{position:relative;text-align:center;margin:0 0 10px}
+/* Banner superior de la Mini Demo */
+.demo-banner{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;width:100%;max-width:680px;margin:0 auto 12px;padding:9px 16px;border-radius:999px;background:linear-gradient(90deg,#ff7a59,#ffb703);color:#fff;font-size:clamp(13px,2.4vw,15.5px);font-weight:900;text-decoration:none;border:2px solid #fff;box-shadow:0 4px 12px rgba(255,122,89,.35);transition:transform .15s,box-shadow .15s}
+.demo-banner:hover,.demo-banner:focus-visible{transform:translateY(-2px);box-shadow:0 6px 16px rgba(255,122,89,.45)}
+.demo-banner .cta{background:#fff;color:#d9480f;padding:3px 10px;border-radius:999px;text-decoration:underline;font-weight:900}
+h1{display:inline-block;margin:0;background:#8551d8;color:white;border-radius:50px;padding:5.6px 24.5px;font-size:clamp(16.1px,3.15vw,33.6px);letter-spacing:-1px}
+.cloud{position:absolute;color:white;font-size:clamp(24.5px,5.6vw,63px);line-height:1;bottom:0;pointer-events:none}
+.left{left:1%}.right{right:1%}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(2.8px,.98vw,11.2px)}
+button{font:inherit;cursor:pointer;touch-action:manipulation;border:0;transition:transform .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid #6a38b9;outline-offset:3px}
+button:active,.playing{transform:scale(.94)!important;box-shadow:0 0 0 4px #8654d8!important}
+.vowel{font-size:clamp(23.8px,5.6vw,67.2px);font-weight:1000;border-radius:clamp(6.3px,1.4vw,15.4px);padding:3.5px 0;line-height:1.25;box-shadow:0 4px 0 #00000012}
+.picture{background:#fff;border-radius:clamp(5.6px,1.26vw,14px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5.6px 1px;min-height:clamp(59.5px,13.3vw,140px);box-shadow:0 4px 0 #b7d9ef}
+.picture.changed{box-shadow:0 0 0 3px #8551d8,0 4px 0 #b7d9ef}
+.emoji{font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;font-size:clamp(21px,5.6vw,67.2px);line-height:1.2}
+.word{font-size:clamp(9px,1.75vw,19.6px);font-weight:900;color:#202b55;margin-top:5.6px;letter-spacing:-.5px;overflow-wrap:anywhere;max-width:100%}
+.syllable{background:#fff;border:2px solid #8acbfa;border-radius:clamp(5.6px,1.26vw,12.6px);font-size:clamp(16.8px,3.5vw,40.6px);font-weight:1000;color:#0750b3;padding:6.3px 0;box-shadow:0 3px 0 #a8d5ef}
+.controls{display:flex;justify-content:center;align-items:center;gap:5.6px;flex-wrap:wrap;margin-top:16.8px}
+.controls button{background:#fff;color:#254a91;font-size:11.2px;padding:7px 11.2px;border-radius:16.8px;min-height:32px;font-weight:bold;border:2px solid #a9d8f5}
+.controls button[aria-pressed=true]{background:#8551d8;color:white;border-color:#8551d8}
+#status{text-align:center;min-height:1.5em;margin:10.5px 0 0;font-weight:bold;font-size:clamp(11px,1.4vw,13.3px)}
+footer{text-align:center;margin-top:10px;font-size:12px;color:#35658d}
+[hidden]{display:none!important}
+
+/* Navegación */
+.nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 14px}
+.nav button,.act{min-height:46px;padding:8px 15px;border-radius:24px;background:#fff;color:#254a91;border:2px solid #a9d8f5;font-weight:bold;font-size:15px}
+.nav button[aria-current=page],.act.main{background:#8551d8;border-color:#8551d8;color:#fff}
+.nav #voz{background:#ffe39b;border-color:#f0c766;color:#6b4509}
+.panel{background:#fff;border-radius:20px;box-shadow:0 4px 0 #b7d9ef;padding:16px clamp(10px,2.5vw,22px);text-align:center;color:#202b55}
+.panel h2{margin:0 0 10px;font-size:clamp(18px,3vw,24px);color:#153c82;text-wrap:balance}
+.panel h3{margin:20px 0 10px;font-size:19px;color:#153c82}
+.fila{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:9px;margin-top:14px}
+.act:disabled{opacity:.4;cursor:default}
+
+/* Palabras */
+.dibujo{display:inline-grid;place-items:center;width:118px;height:118px;border-radius:50%;background:#e8f6ff;border:3px solid #a9d8f5;font-size:66px;line-height:1;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;padding:0}
+.silabas{display:flex;justify-content:center;gap:clamp(4px,1vw,9px);margin:14px 0 0;font-size:clamp(27px,6.6vw,52px);font-weight:900;line-height:1.1}
+.silabas button{font:inherit;border-radius:14px;padding:.12em .26em .2em;min-height:52px;color:#0750b3;background:#e8f6ff;border:2px solid #8acbfa}
+.silabas .suena{background:#ffe18b;border-color:#e9a800}
+.nota{min-height:1.5em;margin:12px 0 0;font-weight:bold;font-size:16px}
+.fino{font-size:14px;color:#35658d;margin:8px 0 0}
+.minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin-top:14px}
+.minis button{height:46px;border-radius:12px;background:#fff;border:2px solid #c7e5f7;font-size:25px;padding:0;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.minis .leida{background:#dff8e9;border-color:#8fd9ae}
+.minis [aria-current=true]{border-color:#8551d8;box-shadow:0 0 0 2px #8551d8}
+
+/* Juego: Completa la consonante */
+.opciones{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
+.op{min-width:72px;min-height:66px;padding:4px 14px 8px;border-radius:18px;background:#ffe59b;color:#7a3d00;font-size:clamp(28px,6vw,40px);font-weight:900;line-height:1.1;box-shadow:0 4px 0 #e8c25c}
+.op:nth-child(4n+2){background:#ffc4dd;color:#a81f2c;box-shadow:0 4px 0 #eb9dbf}
+.op:nth-child(4n+3){background:#91e1eb;color:#005c39;box-shadow:0 4px 0 #66c3cf}
+.op:nth-child(4n){background:#a6ddff;color:#06459e;box-shadow:0 4px 0 #7bbde6}
+.op:disabled{opacity:.28;box-shadow:none;cursor:default}
+.op.bien{opacity:1;background:#bff0d1;color:#0c6b3c;box-shadow:0 0 0 4px #35b56e}
+.palabra{display:flex;justify-content:center;gap:.06em;margin-top:12px;font-size:clamp(34px,9vw,64px);font-weight:900;line-height:1.15}
+.falta{min-width:.95em;border-radius:.2em;border:3px dashed #8551d8;color:#8551d8}
+.falta.lleno{border-style:solid;border-color:#5cc48a;background:#dff8e9;color:#0c6b3c}
+.no{animation:no .4s}@keyframes no{25%,75%{transform:translateX(-7px)}50%{transform:translateX(7px)}}
+
+/* Comprensión */
+.cuento{display:grid;grid-template-columns:1.05fr 1fr;gap:12px;align-items:start}
+.cuento .tapa{font-size:54px;line-height:1.1;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.frase{display:block;width:100%;text-align:left;background:none;color:#202b55;font-size:clamp(19px,2.8vw,23px);line-height:1.35;padding:8px 10px;border-radius:12px;font-weight:bold}
+.frase.suena{background:#ffe18b}
+.pregunta{font-size:clamp(20px,3vw,25px);font-weight:900;color:#153c82}
+.resp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.resp button{background:#e8f6ff;border:2px solid #a9d8f5;border-radius:16px;padding:9px 2px;color:#202b55;font-weight:900;font-size:clamp(13px,2.2vw,17px)}
+.resp .emoji{display:block;font-size:44px}.resp button:disabled{opacity:.3}
+
+/* Progreso */
+.barra{height:16px;border-radius:20px;background:#e2f1fb;overflow:hidden}
+.barra i{display:block;height:100%;background:#35b56e;border-radius:20px;transition:width .25s}
+.cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:16px}
+.cifras div{background:#fff9e9;border:2px solid #f5d58a;border-radius:16px;padding:9px 4px;font-size:14px;color:#354477}
+.cifras b{display:block;font-size:27px;color:#153c82;font-variant-numeric:tabular-nums}
+.linea{display:grid;grid-template-columns:1fr auto;gap:4px 10px;text-align:left;margin-top:12px;font-weight:bold;font-size:15px}
+.linea .barra{grid-column:1/-1}
+.linea span:nth-child(2){font-variant-numeric:tabular-nums}
+
+/* HUD, Dino y premios */
+.hud{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px;margin:0 0 12px}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 14px;border-radius:30px;background:#fff1bd;border:2px solid #fff;color:#30486b;font-weight:900;font-size:15px}
+.pill.rango{background:#f1e9ff}.pill b{color:#a85d12;font-size:18px;font-variant-numeric:tabular-nums}
+button.pill{background:#ffe18a;border-color:#f1cb64;color:#684a10}
+.pill.salta{animation:salta .45s}@keyframes salta{40%{transform:scale(1.14)}}
+.guia{display:flex;align-items:flex-end;gap:14px;margin:0 0 12px}
+#dino{flex:none;width:104px;height:104px;padding:0;background:none;border-radius:24px}
+#dino svg{width:100%;height:100%;overflow:visible;display:block}
+.globo{position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #d3e4ef;border-radius:18px;padding:10px 12px 10px 16px;margin-bottom:12px;box-shadow:0 4px 0 #a7c8df55}
+.globo::before{content:'';position:absolute;left:-9px;bottom:22px;width:15px;height:15px;background:#fff;border:2px solid #d3e4ef;border-width:0 0 2px 2px;transform:rotate(45deg)}
+.globo p{flex:1;margin:0;font-size:17px;line-height:1.35;font-weight:bold;color:#30486b}
+.globo button{flex:none;width:44px;height:44px;border-radius:50%;background:#fff1bd;border:2px solid #f1cb64;font-size:19px;padding:0}
+.dino-body-group{transform-origin:55px 95px;animation:dReposo 2.8s ease-in-out infinite}
+.dino-eye-blink{transform-origin:68px 37px;animation:dOjo 4.2s infinite}
+.dino-tail{transform-origin:28px 76px;animation:dCola 2.4s ease-in-out infinite}
+.dino-mouth-talk,.dino-stars-fx{opacity:0}.dino-mouth-talk{transform-origin:87px 50px}
+.talking .dino-body-group{animation:dHabla .38s ease-in-out infinite alternate}
+.talking .dino-mouth-talk{opacity:1;animation:dBoca .24s steps(2) infinite}.talking .dino-mouth-smile{opacity:0}
+.happy .dino-body-group{animation:dSalto .45s ease-in-out 3}.happy .dino-stars-fx{opacity:1}
+.encourage .dino-body-group{animation:dInclina .5s ease-in-out 2}
+@keyframes dReposo{50%{transform:translateY(-3px) scaleY(1.02)}}
+@keyframes dOjo{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.12)}}
+@keyframes dCola{50%{transform:rotate(7deg)}}
+@keyframes dHabla{from{transform:rotate(-1.5deg)}to{transform:translateY(-4px) rotate(1.5deg)}}
+@keyframes dBoca{from{transform:scaleY(.7)}to{transform:scaleY(1.15)}}
+@keyframes dSalto{45%{transform:translateY(-14px) scale(1.05) rotate(-4deg)}75%{transform:translateY(2px) scale(.97)}}
+@keyframes dInclina{35%{transform:rotate(-7deg)}70%{transform:rotate(5deg)}}
+#confeti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+.mas{position:fixed;left:50%;top:40%;z-index:51;pointer-events:none;background:#fff4cc;border:3px solid #f1cb64;color:#a85d12;border-radius:40px;padding:3px 16px;font-size:25px;font-weight:900;animation:sube 1.15s forwards}
+@keyframes sube{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}20%{opacity:1;transform:translate(-50%,-18px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-88px)}}
+dialog{width:min(520px,calc(100% - 24px));max-height:88dvh;overflow-y:auto;border:0;border-radius:26px;padding:20px;text-align:center;color:#30486b;background:linear-gradient(#fff8d6,#fff 45%);box-shadow:0 12px 40px #153c8255}
+dialog::backdrop{background:#1e2a5e88}
+dialog h2{margin:0 0 6px;font-size:25px;color:#153c82}
+dialog p{margin:0 0 14px;font-size:16px;font-weight:bold}
+#logro{max-width:370px}.premio{font-size:92px;line-height:1.15;animation:salta .6s 2}
+.nivel{background:#f1e9ff;border-radius:18px;padding:12px;margin-bottom:12px;font-weight:bold;font-size:15px;color:#30486b}
+.nivel strong{display:block;font-size:19px;margin-bottom:6px}
+.nivel .barra{margin-bottom:6px;background:#fff}.nivel .barra i{background:#ffc93c}
+.medallas{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:9px;margin-bottom:14px}
+.medalla{border:2px dashed #b9c6da;border-radius:16px;padding:10px 6px;background:#f7fafd;color:#53657f;font-size:13px;line-height:1.25}
+.medalla span{display:block;font-size:36px;line-height:1.2;filter:grayscale(1);opacity:.55}
+.medalla b{display:block;font-size:14.5px;margin-bottom:2px}
+.medalla.si{border:2px solid #f1cb64;background:linear-gradient(#fffdf0,#fff2b8);color:#5f460f}
+.medalla.si span{filter:none;opacity:1}
+
+/* Responsivo */
+@media(min-width:641px){.nav{gap:5px}.nav button{padding:8px 10px;font-size:14px}}
+@media(max-width:640px){
+  .cuento{grid-template-columns:1fr}
+  .nav{gap:5px;margin-bottom:10px}
+  .nav button{padding:8px 9px;font-size:13.5px;min-height:44px}
+  .dibujo{width:96px;height:96px;font-size:54px}
+  .op{min-width:62px}
+  .hud{gap:5px;margin-bottom:9px}
+  .pill{min-height:36px;padding:3px 10px;font-size:13px}
+  button.pill{min-height:44px}
+  .guia{gap:10px;margin-bottom:8px}
+  #dino{width:72px;height:72px}
+  .globo{padding:7px 8px 7px 12px;margin-bottom:6px;gap:6px}
+  .globo p{font-size:14.5px;line-height:1.3}
+  .pill .txt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .cifras b{font-size:20px}
+  #ficha .fila{gap:6px}
+  #ficha .act{padding:8px 10px;font-size:14px}
+}
+@media(max-width:480px){
+  main{padding:8px 4px;border-radius:0}
+  header{margin-bottom:14px}
+  .word{font-size:clamp(9px,2.5vw,12px);letter-spacing:-.4px}
+  .controls{gap:4px;margin-top:10px}
+  .controls button{padding:6px 9px}
+  .syllable,.vowel{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){
+  button,.barra i{transition:none}
+  .no,#dino *,.pill,.premio{animation:none!important}
+  .mas{animation-name:quieta}@keyframes quieta{0%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="demo-banner" href="https://planetadino.cl/aprender-a-leer" target="_blank" rel="noopener noreferrer">
+      <span>🦕 Mini Demo Gratuita - comprar pack completo</span>
+      <span class="cta">AQUI</span>
+    </a>
+    <div style="position:relative">
+      <span class="cloud left" aria-hidden="true">☁</span>
+      <h1>Las Vocales</h1>
+      <span class="cloud right" aria-hidden="true">☁</span>
+    </div>
+  </header>
+
+  <div class="hud">
+    <span class="pill" id="h-pill">⭐ <b id="h-est">0</b><span class="txt"> estrellas</span></span>
+    <span class="pill rango" id="h-rango"></span>
+    <button class="pill" id="abrir-cofre">🏆 Medallas <span id="h-med"></span></button>
+  </div>
+
+  <nav class="nav" aria-label="Secciones">
+    <button data-v="vocales" aria-current="page">🔤 Vocales</button>
+    <button data-v="palabras">📖 Palabras</button>
+    <button data-v="juego">🎮 Juego</button>
+    <button data-v="comprension">📚 Comprensión</button>
+    <button data-v="progreso">📈 Progreso</button>
+    <button id="voz">🐢 Voz lenta</button>
+  </nav>
+
+  <div class="guia" id="guia">
+    <button id="dino" aria-label="Dino, tu guía. Tócalo para escucharlo">
+      <svg aria-hidden="true" class="dino-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <g class="dino-stars-fx">
+          <path d="M18 24 L21 17 L24 24 L31 27 L24 30 L21 37 L18 30 L11 27 Z" fill="#FFC93C" stroke="#1E2A5E" stroke-width="2"/>
+          <path d="M102 18 L104 12 L106 18 L112 20 L106 22 L104 28 L102 22 L96 20 Z" fill="#FF7A59" stroke="#1E2A5E" stroke-width="2"/>
+          <circle cx="96" cy="40" r="4" fill="#38BDF8" stroke="#1E2A5E" stroke-width="1.8"/>
+        </g>
+        <ellipse cx="60" cy="109" rx="34" ry="7" fill="rgba(30,42,94,0.16)"/>
+        <g class="dino-body-group">
+          <g class="dino-tail">
+            <path d="M35 78 C16 80 10 66 15 56 C21 64 28 65 39 64 Z" fill="#F5A044" stroke="#1E2A5E" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M18 65 L12 60 L20 59 Z" fill="#FFC93C" stroke="#1E2A5E" stroke-width="2.5" stroke-linejoin="round"/>
+          </g>
+          <path d="M40 33 L31 28 L38 22 Z" fill="#FFC93C" stroke="#1E2A5E" stroke-width="2.8" stroke-linejoin="round"/>
+          <path d="M36 47 L26 44 L34 37 Z" fill="#FFC93C" stroke="#1E2A5E" stroke-width="2.8" stroke-linejoin="round"/>
+          <path d="M34 61 L24 60 L32 52 Z" fill="#FFC93C" stroke="#1E2A5E" stroke-width="2.8" stroke-linejoin="round"/>
+          <rect x="40" y="90" width="16" height="17" rx="8" fill="#D77B2D" stroke="#1E2A5E" stroke-width="3.5"/>
+          <path d="M36 68 C36 44 45 20 69 20 C88 20 98 31 98 44 C98 54 90 59 80 60 C84 69 85 84 79 95 C73 103 42 103 38 92 C35 84 36 76 36 68 Z" fill="#F5A044" stroke="#1E2A5E" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M62 63 C74 63 80 73 79 86 C78 96 68 99 58 98 C53 92 54 67 62 63 Z" fill="#FFE680"/>
+          <path d="M48 56 Q66 64 81 58 L74 68 Q62 66 51 64 Z" fill="#F2584B" stroke="#1E2A5E" stroke-width="2.6" stroke-linejoin="round"/>
+          <rect x="64" y="90" width="17" height="17" rx="8" fill="#F5A044" stroke="#1E2A5E" stroke-width="3.5"/>
+          <path d="M77 67 C89 65 95 72 91 78 C86 81 79 77 75 74" fill="#F5A044" stroke="#1E2A5E" stroke-width="3.2" stroke-linecap="round"/>
+          <ellipse cx="77" cy="46" rx="5.5" ry="3.5" fill="#FF8FAB" opacity=".85"/>
+          <g class="dino-eye-blink">
+            <circle cx="69" cy="36" r="6.8" fill="#fff" stroke="#1E2A5E" stroke-width="2.6"/>
+            <circle cx="71" cy="36" r="3.6" fill="#1E2A5E"/>
+            <circle cx="72.5" cy="34.2" r="1.4" fill="#fff"/>
+          </g>
+          <circle cx="89" cy="36" r="2" fill="#1E2A5E"/>
+          <path class="dino-mouth-smile" d="M78 49 Q86 55 94 47" fill="none" stroke="#1E2A5E" stroke-width="3" stroke-linecap="round"/>
+          <ellipse class="dino-mouth-talk" cx="87" cy="50" rx="6" ry="4.5" fill="#F2584B" stroke="#1E2A5E" stroke-width="2.6"/>
+          <circle cx="48" cy="76" r="4" fill="#D77B2D" opacity=".6"/>
+          <circle cx="45" cy="86" r="2.8" fill="#D77B2D" opacity=".6"/>
+        </g>
+      </svg>
+    </button>
+    <div class="globo">
+      <p id="dino-msg" aria-live="polite">¡Hola! Soy Dino. Toca una vocal o una sílaba para escucharla.</p>
+      <button id="dino-oir" aria-label="Escuchar a Dino">🔊</button>
+    </div>
+  </div>
+
+  <!-- Sección 1: Vocales -->
+  <div class="vista" id="v-vocales">
+    <section class="board" id="board" aria-label="Vocales, figuras y sílabas"></section>
+    <div class="controls" id="families" aria-label="Familias de sílabas"></div>
+    <div class="controls">
+      <button id="listen">🔊 Escuchar vocales</button>
+      <button id="practice">⭐ Jugar</button>
+      <button id="stop">■ Detener audio</button>
+    </div>
+    <p id="status" role="status" aria-live="polite">¡Toca una sílaba y descubre una nueva imagen!</p>
+  </div>
+
+  <!-- Sección 2: Palabras (10 palabras) -->
+  <section class="vista" id="v-palabras" aria-label="Palabras" hidden>
+    <div class="panel" id="ficha"></div>
+    <p class="nota" role="status" style="text-align:center;min-height:0;margin:8px 0 0"></p>
+    <div class="minis" id="minis"></div>
+  </section>
+
+  <!-- Sección 3: Juego (Solo Completa la consonante) -->
+  <section class="vista" id="v-juego" aria-label="Juego" hidden>
+    <div class="panel" id="jcaja"></div>
+  </section>
+
+  <!-- Sección 4: Comprensión (Solo la primera historia) -->
+  <section class="vista" id="v-comprension" aria-label="Comprensión" hidden></section>
+
+  <!-- Sección 5: Progreso -->
+  <section class="vista" id="v-progreso" aria-label="Progreso" hidden></section>
+
+  <footer>www.planetadino.cl</footer>
+</main>
+
+<canvas id="confeti" aria-hidden="true"></canvas>
+
+<dialog id="cofre" aria-labelledby="c-tit">
+  <h2 id="c-tit">🏆 Cofre de recompensas</h2>
+  <p>¡Aprende con Dino para juntar estrellas y ganar medallas!</p>
+  <div id="c-cuerpo"></div>
+  <button class="act main" id="c-ok">Cerrar</button>
+</dialog>
+
+<dialog id="logro" aria-labelledby="l-tit">
+  <p style="margin:0;color:#168451">🎉 ¡Nueva medalla! 🎉</p>
+  <div class="premio" id="l-ico"></div>
+  <h2 id="l-tit"></h2>
+  <p>¡Dino está muy orgulloso de ti!</p>
+  <button class="act main" id="l-ok">🦕 ¡Seguir aprendiendo!</button>
+</dialog>
+
+<script>
+(function(){
+  const blockEvent = e => { e.preventDefault(); e.stopPropagation(); return false; };
+  document.addEventListener('contextmenu', blockEvent, false);
+  document.addEventListener('keydown', e => {
+    const k = (e.key || '').toUpperCase();
+    const ctrl = e.ctrlKey || e.metaKey;
+    if (
+      e.keyCode === 123 || k === 'F12' ||
+      (ctrl && e.shiftKey && (k === 'I' || k === 'J' || k === 'C')) ||
+      (ctrl && e.altKey && (k === 'I' || k === 'J' || k === 'C' || k === 'U')) ||
+      (ctrl && (k === 'U' || k === 'S'))
+    ) return blockEvent(e);
+  }, false);
+
+  const $ = id => document.getElementById(id);
+  const vowels = ['A','E','I','O','U'];
+  const words = ['Abeja','Elefante','Isla','Oso','Uva'];
+  const icons = ['🐝','🐘','🏝️','🐻','🍇'];
+  const colors = [['#ffc4dd','#e53c32'],['#ffe18b','#ed7900'],['#91e1eb','#008650'],['#ffe59b','#e96300'],['#a6ddff','#06459e']];
+  const examples = {
+    M:[['Mariposa','🦋'],['Melón','🍈'],['Mico','🐒'],['Mono','🐵'],['Mula','🐴']],
+    P:[['Pato','🦆'],['Pelota','⚽'],['Pino','🌲'],['Pocillo','🥣'],['Puma','🐈']],
+    L:[['Lápiz','✏️'],['León','🦁'],['Limón','🍋'],['Lobo','🐺'],['Luna','🌙']],
+    B:[['Ballena','🐋'],['Bellota','🌰'],['Bicicleta','🚲'],['Bota','🥾'],['Burro','🫏']],
+    S:[['Sapo','🐸'],['Semilla','🌱'],['Silla','🪑'],['Sopa','🍲'],['Submarino','🚢']],
+    T:[['Taza','☕'],['Teléfono','☎️'],['Tiburón','🦈'],['Tomate','🍅'],['Tucán','🐦']],
+    N:[['Naranja','🍊'],['Nevera','🧊'],['Nido','🪺'],['Nota','🎵'],['Nube','☁️']],
+    D:[['Dado','🎲'],['Dedo','☝️'],['Dinosaurio','🦕'],['Dona','🍩'],['Duna','🏜️']],
+    F:[['Faro','🗼'],['Felino','🐈'],['Figura','🔷'],['Foca','🦭'],['Futbolista','⚽']]
+  };
+
+  const lista = t => t.trim().split('\n').map(l => {
+    const [s, e] = l.trim().split(' ');
+    return { s: s.split('-'), w: s.replaceAll('-', ''), e };
+  });
+
+  const PALABRAS = lista(`ma-no ✋
+ca-sa 🏠
+ga-to 🐱
+pa-to 🦆
+lu-na 🌙
+sa-po 🐸
+mo-no 🐵
+va-ca 🐄
+nu-be ☁️
+mo-to 🏍️`);
+
+  const HISTORIAS = [{
+    id: 'tito',
+    t: 'Mi gato Tito',
+    e: '🐱',
+    x: [
+      'Yo amo a mi gato Tito.',
+      'Tito se toma su sopa.',
+      'Tito ve una pelota roja.',
+      'Tito tira la pelota a la cama.'
+    ],
+    q: [
+      ['Tito se toma su…', ['🍲','sopa'], ['🍹','limonada'], ['🍅','tomate']],
+      ['Tito ve una…', ['⚽','pelota'], ['🌹','rosa'], ['🏍️','moto']],
+      ['Tito tira la pelota a la…', ['🛏️','cama'], ['☁️','nube'], ['🌙','luna']]
+    ]
+  }];
+
+  const CLAVE = 'planetadino-vocales-demo-v1';
+  const progresoVacio = () => ({ estrellas: 0, bien: 0, mal: 0, visto: {}, medallas: [], lenta: true });
+  let P = progresoVacio();
+  try {
+    const g = JSON.parse(localStorage.getItem(CLAVE));
+    if (g && typeof g === 'object') {
+      P = Object.assign(P, g);
+      if (!P.visto || typeof P.visto !== 'object') P.visto = {};
+      if (!Array.isArray(P.medallas)) P.medallas = [];
+    }
+  } catch (e) {}
+
+  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(P)); } catch (e) {} };
+  const mezclar = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const azar = a => a[Math.floor(Math.random() * a.length)];
+  const mazo = () => { let m = [], ult; return f => { if (!m.length) { m = mezclar(f); if (m.length > 1 && m[m.length - 1] === ult) m.reverse(); } return ult = m.pop(); }; };
+  const nota = t => { const n = document.querySelector('.vista:not([hidden]) .nota'); if (n) n.textContent = t; };
+  const temblar = el => { el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); };
+  const FELIZ = ['¡Muy bien! ⭐','¡Excelente! ⭐','¡Lo lograste! ⭐','¡Bravo! ⭐'];
+
+  let voices = [], active = null, token = 0, alCallar = null, emision = null, hablando = false;
+  const synth = window.speechSynthesis;
+  const loadVoices = () => { if (synth) voices = synth.getVoices(); };
+  loadVoices();
+  if (synth) synth.addEventListener('voiceschanged', loadVoices);
+
+  const habla = si => { hablando = si; $('dino').classList.toggle('talking', si); };
+  const status = $('status');
+  const aviso = t => { status.textContent = t; nota(t); };
+
+  function callar() {
+    token++;
+    habla(false);
+    if (synth) synth.cancel();
+    if (active) active.classList.remove('playing');
+    active = null;
+    const f = alCallar;
+    alCallar = null;
+    if (f) f();
+  }
+
+  function decir(partes, { el = null, paso = null, fin = null } = {}) {
+    callar();
+    if (!synth || !window.SpeechSynthesisUtterance) { aviso('Este navegador no admite audio de voz.'); return; }
+    loadVoices();
+    const voice = voices.find(v => v.lang.toLowerCase() === 'es-cl') ||
+      voices.find(v => /^es[-_](mx|us|ar|co)/i.test(v.lang)) ||
+      voices.find(v => /^es/i.test(v.lang));
+    if (voices.length && !voice) { aviso('Instala o activa una voz en español en tu dispositivo.'); return; }
+    const current = token;
+    active = el;
+    if (el) el.classList.add('playing');
+    alCallar = fin;
+    habla(true);
+    const seguir = k => {
+      if (current !== token) return;
+      if (k >= partes.length) {
+        habla(false);
+        if (el) el.classList.remove('playing');
+        active = null;
+        const f = alCallar;
+        alCallar = null;
+        if (f) f();
+        return;
+      }
+      const t = partes[k];
+      const u = emision = new SpeechSynthesisUtterance(t === 'na' ? 'ná' : t);
+      u.lang = voice ? voice.lang : 'es-CL';
+      if (voice) u.voice = voice;
+      u.rate = P.lenta ? 0.7 : 1;
+      u.pitch = 1.08;
+      u.onend = () => { if (current === token) setTimeout(seguir, P.lenta ? 300 : 120, k + 1); };
+      u.onerror = e => {
+        if (current !== token) return;
+        callar();
+        if (e.error !== 'interrupted' && e.error !== 'canceled') {
+          aviso('No se pudo reproducir el audio. Revisa la voz en español del dispositivo.');
+        }
+      };
+      if (paso) paso(k);
+      synth.speak(u);
+    };
+    seguir(0);
+  }
+
+  const speak = (text, el) => decir([text], { el });
+
+  function porSilabas(p, caja) {
+    const luz = i => {
+      if (caja && caja.isConnected) {
+        [...caja.children].forEach((b, k) => b.classList.toggle('suena', i === k || i === p.s.length));
+      }
+    };
+    decir([...p.s, p.w], { paso: luz, fin: () => luz(-1) });
+  }
+
+  function marcar(cat, k) {
+    const m = P.visto[cat] || (P.visto[cat] = {});
+    if (!m[k]) {
+      m[k] = 1;
+      if (['voc','sil','palabras'].includes(cat)) premiar(1);
+      else guardar();
+      return true;
+    }
+  }
+  function acierto(cat, k) { P.bien++; if (cat) marcar(cat, k); premiar(cat ? 2 : 1, true); }
+  function fallo() { P.mal++; guardar(); dinoDice(azar(OTRA), 'encourage'); }
+
+  let selected = [false,false,false,false,false], family = 'M', mode = false, target = -1;
+  const board = $('board');
+  const syll = i => family + vowels[i].toLowerCase();
+  const example = i => selected[i] ? examples[family][i] : [words[i], icons[i]];
+
+  function updatePicture(i) {
+    const b = board.children[5 + i], [w, e] = example(i);
+    b.querySelector('.emoji').textContent = e;
+    b.querySelector('.word').textContent = w;
+    b.setAttribute('aria-label', w);
+    b.classList.toggle('changed', selected[i]);
+  }
+
+  function render() {
+    board.replaceChildren();
+    for (let row = 0; row < 3; row++) {
+      vowels.forEach((v, i) => {
+        const b = document.createElement('button');
+        b.className = ['vowel','picture','syllable'][row];
+        if (row === 0) {
+          b.textContent = v;
+          b.style.background = colors[i][0];
+          b.style.color = colors[i][1];
+        } else if (row === 1) {
+          const e = document.createElement('span');
+          e.className = 'emoji';
+          e.textContent = example(i)[1];
+          e.setAttribute('aria-hidden', 'true');
+          const w = document.createElement('span');
+          w.className = 'word';
+          w.textContent = example(i)[0];
+          b.append(e, w);
+        } else {
+          b.textContent = syll(i);
+        }
+        b.setAttribute('aria-label', row === 0 ? 'Vocal ' + v : row === 1 ? example(i)[0] : 'Sílaba ' + syll(i));
+        b.onclick = () => {
+          if (mode && row === 0) {
+            if (i === target) {
+              status.textContent = '¡Muy bien! ⭐';
+              acierto('voc', v);
+              speak('¡Muy bien!', b);
+              mode = false;
+              $('practice').textContent = '⭐ Jugar otra vez';
+            } else {
+              status.textContent = '¡Inténtalo otra vez! Busca la vocal ' + vowels[target];
+              fallo();
+              speak('Inténtalo otra vez', b);
+            }
+            return;
+          }
+          if (row === 2) {
+            mode = false;
+            marcar('sil', syll(i));
+            selected[i] = true;
+            updatePicture(i);
+            status.textContent = syll(i) + ' de ' + example(i)[0];
+            speak(syll(i).toLowerCase() + '. ' + example(i)[0], b);
+            return;
+          }
+          if (row === 0) {
+            marcar('voc', v);
+            selected[i] = false;
+            updatePicture(i);
+          }
+          if (!mode) status.textContent = row === 0 ? 'Vocal ' + v : row === 1 ? example(i)[0] : syll(i);
+          speak(row === 0 ? v.toLowerCase() : example(i)[0], b);
+        };
+        board.append(b);
+      });
+    }
+  }
+
+  const families = $('families');
+  for (const f of ['M','P','L','B','S','T','N','D','F']) {
+    const b = document.createElement('button');
+    b.textContent = f;
+    b.setAttribute('aria-label', 'Sílabas con ' + f);
+    b.setAttribute('aria-pressed', String(f === family));
+    b.onclick = () => {
+      family = f;
+      selected.fill(false);
+      for (const x of families.children) x.setAttribute('aria-pressed', String(x === b));
+      render();
+      if (!mode) status.textContent = '¡Practica las sílabas con ' + f + '!';
+    };
+    families.append(b);
+  }
+  render();
+
+  $('listen').onclick = () => { mode = false; status.textContent = 'A · E · I · O · U'; speak('a, e, i, o, u.'); };
+  $('practice').onclick = () => {
+    mode = true;
+    let next = Math.floor(Math.random() * 5);
+    if (next === target) next = (next + 1) % 5;
+    target = next;
+    status.textContent = '¿Dónde está la vocal ' + vowels[target] + '?';
+    speak('¿Dónde está la vocal ' + vowels[target].toLowerCase() + '?');
+  };
+  $('stop').onclick = () => { callar(); status.textContent = 'Audio detenido.'; mode = false; };
+
+  let pi = 0;
+  function verPalabra() {
+    const p = PALABRAS[pi], vistas = P.visto.palabras || {};
+    $('ficha').innerHTML = `<button class="dibujo" id="pdib" aria-label="Escuchar ${p.w}">${p.e}</button>
+      <div class="silabas" id="psil">${p.s.map((s, i) => `<button data-i="${i}" aria-label="Escuchar sílaba ${s}">${s}</button>`).join('')}</div>
+      <p class="fino">Palabra ${pi + 1} de ${PALABRAS.length} · ${p.s.length} sílabas</p>
+      <div class="fila">
+        <button class="act" id="pant" ${pi ? '' : 'disabled'}>← Anterior</button>
+        <button class="act main" id="poir">🔊 Escuchar</button>
+        <button class="act" id="psig" ${pi < PALABRAS.length - 1 ? '' : 'disabled'}>Siguiente →</button>
+      </div>`;
+    $('minis').innerHTML = PALABRAS.map((q, i) => `<button data-i="${i}" class="${vistas[q.w] ? 'leida' : ''}" aria-current="${i === pi}" aria-label="${q.w}">${q.e}</button>`).join('');
+    const oir = () => { marcar('palabras', p.w); $('minis').children[pi].classList.add('leida'); porSilabas(p, $('psil')); };
+    $('pdib').onclick = $('poir').onclick = oir;
+    $('psil').onclick = e => { const b = e.target.closest('button'); if (b) decir([p.s[+b.dataset.i]], { el: b }); };
+    const ir = d => { callar(); pi += d; verPalabra(); const b = $(d > 0 ? 'psig' : 'pant'); (b.disabled ? $('poir') : b).focus({ preventScroll: true }); };
+    $('pant').onclick = () => ir(-1);
+    $('psig').onclick = () => ir(1);
+  }
+  $('minis').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    pi = +b.dataset.i;
+    verPalabra();
+    $('poir').click();
+    $('ficha').scrollIntoView({ block: 'nearest' });
+  };
+
+  const sacar = mazo();
+  const PARECIDAS = { b:'v', v:'b', c:'kszgq', k:'cq', s:'zc', z:'sc', g:'jc', j:'g', n:'ñ', ñ:'n', l:'', r:'' };
+  const TODAS = new Set(PALABRAS.map(p => p.w));
+  function siguiente(fn) {
+    const b = document.createElement('button');
+    b.className = 'act main';
+    b.textContent = 'Siguiente →';
+    b.onclick = fn;
+    $('jfila').append(b);
+    b.focus({ preventScroll: true });
+  }
+  function jConsonante(saludo = []) {
+    const p = sacar(PALABRAS), l = [...p.w];
+    const pos = azar(l.map((c, i) => i).filter(i => !'aeiouáéíóú'.includes(l[i])));
+    const ok = l[pos];
+    const malas = mezclar('bcdfgjlmnprstvz').filter(c => c !== ok && !(PARECIDAS[ok] || '').includes(c) && !TODAS.has(l.map((x, i) => i === pos ? c : x).join(''))).slice(0, 3);
+    $('jcaja').innerHTML = `<h2>¿Qué consonante falta?</h2>
+      <button class="dibujo" id="jd" aria-label="Escuchar la palabra">${p.e}</button>
+      <div class="palabra">${l.map((c, i) => i === pos ? '<span class="falta" id="jf">?</span>' : `<span>${c}</span>`).join('')}</div>
+      <div class="opciones">${mezclar([ok, ...malas]).map(c => `<button class="op">${c}</button>`).join('')}</div>
+      <p class="nota" role="status"></p>
+      <div class="fila" id="jfila"><button class="act" id="jo">🔊 Escuchar palabra</button></div>`;
+    $('jd').onclick = $('jo').onclick = () => decir([p.w]);
+    $('jcaja').querySelectorAll('.op').forEach(b => b.onclick = () => {
+      if (b.textContent === ok) {
+        $('jf').textContent = ok;
+        $('jf').classList.add('lleno');
+        $('jcaja').querySelectorAll('.op').forEach(x => x.disabled = true);
+        b.classList.add('bien');
+        acierto('consonante', p.w);
+        nota(azar(FELIZ));
+        decir(['¡Muy bien!', p.w]);
+        siguiente(() => jConsonante());
+      } else {
+        fallo();
+        b.disabled = true;
+        temblar($('jf'));
+        nota('¡Casi! Prueba con otra letra.');
+        decir(['Inténtalo otra vez', p.w]);
+      }
+    });
+    decir([...saludo, p.w]);
+  }
+
+  let qi = 0;
+  function verHistoria() {
+    qi = 0;
+    const h = HISTORIAS[0], listaH = (P.visto.historias || {})[h.id];
+    $('v-comprension').innerHTML = `<div class="cuento">
+      <div class="panel">
+        <div class="tapa" aria-hidden="true">${h.e}</div>
+        <h2>${h.t}</h2>
+        <div id="texto">${h.x.map(f => `<button class="frase">${f}</button>`).join('')}</div>
+        <div class="fila"><button class="act main" id="ho">🔊 Escuchar historia</button></div>
+        <p class="fino">Historia 1 de 1${listaH ? ' · ✅ Completada' : ''}</p>
+      </div>
+      <div class="panel" id="hq"></div>
+    </div>`;
+    const F = [...$('texto').children];
+    F.forEach((b, i) => b.onclick = () => decir([h.x[i]], { paso: () => b.classList.add('suena'), fin: () => b.classList.remove('suena') }));
+    $('ho').onclick = () => {
+      if ($('ho').dataset.on) { callar(); return; }
+      const limpiar = () => { F.forEach(b => b.classList.remove('suena')); $('ho').textContent = '🔊 Escuchar historia'; delete $('ho').dataset.on; };
+      decir([h.t, ...h.x], { paso: k => F.forEach((b, i) => b.classList.toggle('suena', i === k - 1)), fin: limpiar });
+      $('ho').textContent = '■ Detener';
+      $('ho').dataset.on = 1;
+    };
+    verPregunta();
+  }
+
+  function verPregunta() {
+    const h = HISTORIAS[0], caja = $('hq');
+    if (qi >= h.q.length) {
+      caja.innerHTML = `<div class="tapa">🎉</div><h2>¡Historia completada!</h2><div class="fila"><button class="act main" id="hr">Responder otra vez</button></div>`;
+      $('hr').onclick = () => { callar(); qi = 0; verPregunta(); };
+      return;
+    }
+    const [q, ...ops] = h.q[qi], frase = q.replace('…', '');
+    caja.innerHTML = `<p class="fino" style="margin:0 0 6px">Completa la frase · ${qi + 1} de ${h.q.length}</p>
+      <button class="frase pregunta" id="hp" style="text-align:center">🔊 ${q}</button>
+      <div class="resp">${mezclar(ops).map(o => `<button data-w="${o[1]}"><span class="emoji" aria-hidden="true">${o[0]}</span>${o[1]}</button>`).join('')}</div>
+      <p class="nota" role="status"></p>`;
+    $('hp').onclick = () => decir([frase, ...[...caja.querySelectorAll('.resp button')].map(b => b.dataset.w)]);
+    caja.querySelectorAll('.resp button').forEach(b => b.onclick = () => {
+      const w = b.dataset.w;
+      if (w === ops[0][1]) {
+        acierto();
+        qi++;
+        const fin = qi >= h.q.length;
+        if (fin && marcar('historias', h.id)) premiar(3, true);
+        verPregunta();
+        nota('¡Muy bien! ⭐');
+        decir(fin ? ['¡Muy bien!', frase + ' ' + w, '¡Historia completada!'] : ['¡Muy bien!', frase + ' ' + w, h.q[qi][0].replace('…', '')]);
+      } else {
+        fallo();
+        b.disabled = true;
+        temblar(b);
+        nota('¡Casi! Lee la historia otra vez.');
+        decir(['Inténtalo otra vez', frase]);
+      }
+    });
+  }
+
+  let borrar = false;
+  function verProgreso() {
+    const filas = [
+      ['🔤 Vocales', 'voc', 5],
+      ['🧩 Sílabas de la portada', 'sil', 45],
+      ['📖 Palabras (demo)', 'palabras', PALABRAS.length],
+      ['🎮 Completa la consonante', 'consonante', PALABRAS.length],
+      ['📚 Historia: Mi gato Tito', 'historias', HISTORIAS.length]
+    ];
+    const tot = P.bien + P.mal;
+    $('v-progreso').innerHTML = `<div class="panel">${htmlNivel()}
+      <div class="cifras">
+        <div><b>🏅 ${P.medallas.length}/${MEDALLAS.length}</b>medallas</div>
+        <div><b>${P.bien}</b>aciertos</div>
+        <div><b>${tot ? Math.round(P.bien / tot * 100) + '%' : '–'}</b>precisión</div>
+      </div>
+      ${filas.map(([n, k, m]) => {
+        const v = Math.min(m, Object.keys(P.visto[k] || {}).length);
+        return `<div class="linea"><span>${n}</span><span>${v === m ? '✅ ' : ''}${v} de ${m}</span><div class="barra"><i style="width:${v / m * 100}%"></i></div></div>`;
+      }).join('')}
+      <h3>🏆 Medallas jurásicas</h3>${htmlMedallas()}
+      <p class="fino">El avance se guarda en este dispositivo y navegador.</p>
+      <div class="fila">${borrar
+        ? '<b>¿Borrar todo el progreso, las estrellas y las medallas?</b><button class="act" id="bsi">Sí, borrar</button><button class="act main" id="bno">No, conservar</button>'
+        : '<button class="act" id="bor">Reiniciar progreso</button>'}</div>
+    </div>`;
+    if (borrar) {
+      $('bsi').onclick = () => {
+        const l = P.lenta;
+        P = progresoVacio();
+        P.lenta = l;
+        cola = [];
+        guardar();
+        pintarHud();
+        borrar = false;
+        dinoDice('¡Listo! Empezamos una nueva aventura desde cero. 🦕', 'happy');
+        verProgreso();
+      };
+      $('bno').onclick = () => { borrar = false; verProgreso(); };
+    } else {
+      $('bor').onclick = () => { borrar = true; verProgreso(); };
+    }
+    borrar = false;
+  }
+
+  const DINO = {
+    vocales: '¡Hola! Soy Dino. Toca una vocal o una sílaba para escucharla.',
+    palabras: '¡Vamos a leer palabras! Toca el dibujo o cada sílaba para escuchar.',
+    juego: '¡Ojo de explorador! Escucha la palabra y elige la letra que falta.',
+    comprension: 'Escucha la historia y luego completa las frases tocando los dibujos.',
+    progreso: '¡Aquí están tus estrellas, tus medallas y todo tu avance!'
+  };
+  const ANIMO = ['¡Guau! ¡Lo hiciste súper bien! 🌟','¡Excelente trabajo! ¡Sigue así! 🦕','¡Fantástico! ¡Cada día lees mejor! 🎉','¡Bravísimo! ¡Ganaste estrellas! ⭐','¡Increíble! ¡Me encanta aprender contigo! 💚'];
+  const OTRA = ['¡Casi, casi! Intenta otra vez, tú puedes. 💪','¡Buen intento! Escucha con calma y probemos de nuevo. 👂','¡No pasa nada! Así aprenden los grandes exploradores. 🦕'];
+  const RANGOS = [[0,'🥚','Huevito Curioso'],[10,'🐣','Dino Bebé'],[25,'🦕','Dino Explorador'],[45,'🌟','Dino Lector'],[75,'👑','Súper Dino Maestro']];
+  const cuantos = k => Object.keys(P.visto[k] || {}).length;
+  const MEDALLAS = [
+    ['voc','🌈','Explorador de Vocales','Escucha las 5 vocales',() => cuantos('voc') >= 5],
+    ['sil','🧩','Constructor de Sílabas','Explora 10 sílabas',() => cuantos('sil') >= 10],
+    ['pal','📖','Lector Curioso','Escucha las 10 palabras',() => cuantos('palabras') >= 10],
+    ['con','🔡','Detective de Letras','Completa 5 palabras',() => cuantos('consonante') >= 5],
+    ['com','📚','Cuentacuentos','Completa la historia',() => cuantos('historias') >= 1],
+    ['st20','⭐','Estrella Brillante','Junta 20 estrellas',() => P.estrellas >= 20]
+  ];
+
+  const quieto = matchMedia('(prefers-reduced-motion:reduce)');
+  let dinoTexto = DINO.vocales, gestoReloj = null;
+  const saludados = new Set(['vocales']);
+  function gesto(g, ms = 1800) {
+    const d = $('dino');
+    clearTimeout(gestoReloj);
+    d.classList.remove('happy', 'encourage');
+    if (g) { void d.offsetWidth; d.classList.add(g); gestoReloj = setTimeout(() => d.classList.remove(g), ms); }
+  }
+  function dinoDice(t, g) { dinoTexto = t; $('dino-msg').textContent = t; if (g) gesto(g); }
+  const paraVoz = t => t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{FE0F}]/gu, '').trim();
+  function bienvenida(k) { dinoDice(DINO[k], 'happy'); if (saludados.has(k)) return []; saludados.add(k); return [paraVoz(DINO[k])]; }
+  $('dino-oir').onclick = () => decir([paraVoz(dinoTexto)]);
+  $('dino').onclick = () => {
+    dinoDice(azar(['¡Jiji, eso me da cosquillas! ¡Sigamos aprendiendo juntos!','¡Hola! Toca los botones para escuchar y ganar estrellas.',DINO[vista]]), 'happy');
+    decir([paraVoz(dinoTexto)]);
+  };
+
+  let audio = null;
+  function notas(l, vol = 0.06) {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      const t = audio.currentTime;
+      l.forEach(([f, a, d]) => {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.type = 'triangle';
+        o.frequency.value = f;
+        g.gain.setValueAtTime(vol, t + a);
+        g.gain.exponentialRampToValueAtTime(0.001, t + a + d);
+        o.connect(g);
+        g.connect(audio.destination);
+        o.start(t + a);
+        o.stop(t + a + d);
+      });
+    } catch (e) {}
+  }
+  const SON_BIEN = [[523,0,.12],[659,.09,.12],[784,.18,.14],[1046,.28,.28]];
+  const SON_MEDALLA = [[523,0,.11],[659,.09,.11],[784,.18,.11],[1046,.27,.18],[1318,.42,.35]];
+
+  let papel = [], cuadro = null;
+  function confeti(n) {
+    if (quieto.matches) return;
+    const c = $('confeti');
+    c.width = innerWidth;
+    c.height = innerHeight;
+    const col = ['#F2584B','#FFC93C','#34C77B','#2480F0','#7C4DE8','#E0457B'];
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * 7, v = 4 + Math.random() * 9;
+      papel.push({ x: c.width / 2 + (Math.random() - 0.5) * 160, y: c.height * 0.42, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 4.5, t: 6 + Math.random() * 7, c: col[i % 6], r: Math.random() * 6, g: (Math.random() - 0.5) * 0.25, l: 1 });
+    }
+    if (!cuadro) cuadro = requestAnimationFrame(caer);
+  }
+  function caer() {
+    const c = $('confeti'), x = c.getContext('2d');
+    x.clearRect(0, 0, c.width, c.height);
+    papel = papel.filter(p => p.l > 0);
+    for (const p of papel) {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.26; p.vx *= 0.985; p.r += p.g; p.l -= 0.015;
+      x.save(); x.globalAlpha = Math.max(0, p.l); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c;
+      x.fillRect(-p.t / 2, -p.t / 3, p.t, p.t * 0.65); x.restore();
+    }
+    cuadro = papel.length ? requestAnimationFrame(caer) : null;
+  }
+
+  const rango = () => RANGOS.filter(r => P.estrellas >= r[0]).at(-1);
+  function pintarHud() {
+    const r = rango();
+    $('h-est').textContent = P.estrellas;
+    $('h-rango').textContent = r[1] + ' ' + r[2];
+    $('h-med').textContent = `${P.medallas.length}/${MEDALLAS.length}`;
+  }
+  function premiar(n, fiesta) {
+    const antes = rango();
+    P.estrellas += n;
+    const r = rango();
+    pintarHud();
+    const h = $('h-pill');
+    h.classList.remove('salta');
+    void h.offsetWidth;
+    h.classList.add('salta');
+    document.querySelectorAll('.mas').forEach(e => e.remove());
+    const e = document.createElement('div');
+    e.className = 'mas';
+    e.textContent = `+${n} ⭐`;
+    e.setAttribute('aria-hidden', 'true');
+    document.body.append(e);
+    setTimeout(() => e.remove(), 1200);
+    if (fiesta) { notas(SON_BIEN); confeti(45); dinoDice(azar(ANIMO), 'happy'); }
+    if (r !== antes) dinoDice(`¡Subiste de nivel! Ahora eres ${r[2]} ${r[1]}`, 'happy');
+    revisarMedallas();
+    guardar();
+  }
+
+  let cola = [], esperando = false;
+  function revisarMedallas() {
+    for (const m of MEDALLAS) if (!P.medallas.includes(m[0]) && m[4]()) { P.medallas.push(m[0]); cola.push(m); }
+    if (cola.length) { pintarHud(); guardar(); mostrarMedalla(); }
+  }
+  function mostrarMedalla() {
+    if (esperando || $('logro').open) return;
+    esperando = true;
+    const t0 = Date.now();
+    const mirar = () => {
+      if (!cola.length) { esperando = false; return; }
+      if ((hablando && Date.now() - t0 < 8000) || $('cofre').open) { setTimeout(mirar, 250); return; }
+      esperando = false;
+      const m = cola.shift();
+      $('l-ico').textContent = m[1];
+      $('l-tit').textContent = m[2];
+      $('logro').append($('confeti'));
+      $('logro').showModal();
+      notas(SON_MEDALLA);
+      confeti(85);
+      dinoDice(`¡Wuju! ¡Desbloqueaste la medalla ${m[2]}!`, 'happy');
+      decir(['¡Nueva medalla! ' + m[2]]);
+    };
+    setTimeout(mirar, 700);
+  }
+
+  $('logro').addEventListener('close', () => {
+    callar();
+    document.body.append($('confeti'));
+    if (vista === 'progreso') verProgreso();
+    if (cola.length) mostrarMedalla();
+  });
+  $('l-ok').onclick = () => $('logro').close();
+
+  const htmlNivel = () => {
+    const r = rango(), s = RANGOS.find(x => x[0] > P.estrellas);
+    const p = s ? (P.estrellas - r[0]) / (s[0] - r[0]) * 100 : 100;
+    return `<div class="nivel"><strong>${r[1]} ${r[2]} · ⭐ ${P.estrellas}</strong><div class="barra"><i style="width:${p}%"></i></div>${s ? `Te falta${s[0] - P.estrellas === 1 ? '' : 'n'} ${s[0] - P.estrellas} ⭐ para ser ${s[1]} ${s[2]}` : '¡Alcanzaste el nivel máximo! 🎉'}</div>`;
+  };
+  const htmlMedallas = () => `<div class="medallas">${MEDALLAS.map(m => {
+    const si = P.medallas.includes(m[0]);
+    return `<div class="medalla ${si ? 'si' : ''}"><span aria-hidden="true">${m[1]}</span><b>${m[2]}</b>${si ? '✅ ¡Ganada!' : m[3]}</div>`;
+  }).join('')}</div>`;
+
+  $('abrir-cofre').onclick = () => { callar(); $('c-cuerpo').innerHTML = htmlNivel() + htmlMedallas(); $('cofre').showModal(); $('cofre').scrollTop = 0; };
+  $('c-ok').onclick = () => $('cofre').close();
+  document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => {
+    if (e.target === d) {
+      const r = d.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+    }
+  }));
+
+  const movil = matchMedia('(max-width:640px)');
+  const irA = e => { if (movil.matches) e.scrollIntoView({ behavior: quieto.matches ? 'auto' : 'smooth', block: 'start' }); };
+  let vista = 'vocales';
+  function abrir(v) {
+    callar();
+    vista = v;
+    mode = false;
+    document.querySelectorAll('.vista').forEach(s => s.hidden = s.id !== 'v-' + v);
+    document.querySelectorAll('.nav [data-v]').forEach(b => b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+    document.querySelector('h1').textContent = { vocales: 'Las Vocales', palabras: 'Palabras', juego: 'Juego', comprension: 'Comprensión', progreso: 'Progreso' }[v];
+    const s = $('v-' + v);
+    s.before($('guia'));
+    const h = bienvenida(v);
+    if (v === 'palabras') verPalabra();
+    else if (v === 'juego') jConsonante(h);
+    else if (v === 'comprension') verHistoria();
+    else if (v === 'progreso') verProgreso();
+    if (v !== 'juego' && h.length) decir(h);
+    irA($('guia'));
+  }
+
+  document.querySelectorAll('.nav [data-v]').forEach(b => b.onclick = () => abrir(b.dataset.v));
+  function pintarVoz() {
+    $('voz').textContent = P.lenta ? '🐢 Voz lenta' : '🐰 Voz normal';
+    $('voz').setAttribute('aria-label', (P.lenta ? 'Voz lenta' : 'Voz normal') + '. Toca para cambiar');
+  }
+  $('voz').onclick = () => { P.lenta = !P.lenta; guardar(); pintarVoz(); decir([P.lenta ? 'Voz lenta' : 'Voz normal']); };
+  pintarVoz();
+  pintarHud();
+})();
+</script>
+</body>
+</html>
